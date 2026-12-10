@@ -90,10 +90,8 @@
     G.reveal(out);
   }
 
-  async function init() {
-    $('#results').innerHTML = `<div class="tickets">${G.skeleton(6, 'sk-ticket')}</div>`;
+  function init() {
     try {
-      await G.delay(380);
       if (!G.spaces || !G.SearchEngine) throw new Error('data');
       engine = new G.SearchEngine(G);
       filters();

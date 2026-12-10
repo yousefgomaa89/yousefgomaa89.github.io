@@ -1,4 +1,4 @@
-/* Map positions (x,y) are pixels on assets/images/campus-map.png (1280x720). */
+/* Map positions (x,y) are pixels on assets/images/campus-map.webp (1280x720). */
 window.Guide=window.Guide||{};
 Guide.floors=[{ar:'الدور الأرضي',en:'Ground floor'},{ar:'الدور الأول',en:'First floor'},{ar:'الدور الثاني',en:'Second floor'},{ar:'الدور الثالث',en:'Third floor'},{ar:'الدور الرابع',en:'Fourth floor'},{ar:'الدور الخامس',en:'Fifth floor'},{ar:'الدور السادس',en:'Sixth floor'}];
 Guide.types=[

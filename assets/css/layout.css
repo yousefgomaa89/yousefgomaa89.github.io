@@ -1,4 +1,4 @@
-/* App shell: top bar, mobile dock, footer, loader, page curtain, page hero */
+/* App shell: top bar, mobile dock, footer, page hero */
 
 /* ---------- Top bar ----------
    ثلاثة أعمدة: الشعار (بداية) · القائمة (في المنتصف تمامًا) · الأدوات (نهاية).
@@ -160,34 +160,6 @@
   .footer { padding-block-end: calc(var(--dock) + 36px + var(--safe-b)); }   /* مساحة تحت الفوتر حتى لا يغطيه الشريط السفلي */
   .footer-grid { justify-content: flex-start; }
 }
-
-/* ---------- Loader (first visit of a session) ---------- */
-.loader { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; color: var(--on-sea); pointer-events: none; }
-.loader-half { position: absolute; inset-inline: 0; height: 50.2%; background: var(--sea); transition: transform .9s .1s var(--ease-io); }
-.loader-half.t { top: 0; } .loader-half.b { bottom: 0; }
-.loader-in { position: relative; display: grid; justify-items: center; gap: 18px; padding: 24px; text-align: center; transition: opacity .35s, transform .5s var(--ease-io); }
-.loader-logo { padding: 8px 18px; background: #fff; border: var(--bw) solid #14171c; border-radius: var(--r-md); box-shadow: 6px 6px 0 #14171c; animation: pop .8s var(--ease-spring) both; }
-.loader-logo img { height: 74px; display: block; }
-.loader-num { font: 900 clamp(4rem, 16vw, 8rem)/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.04em; direction: ltr; }
-.loader-num sup { font-size: .32em; vertical-align: top; margin-inline-start: 4px; opacity: .7; }
-.loader-bar { width: min(260px, 64vw); height: 6px; border-radius: 6px; border: 1.5px solid rgba(255, 255, 255, .7); overflow: hidden; }
-.loader-bar i { display: block; height: 100%; background: var(--sun); transform-origin: left; transform: scaleX(var(--p, .02)); transition: transform .35s var(--ease-out); }
-.loader-title { font: 700 1rem/1.5 var(--font-display); opacity: .85; }
-.loader.is-out .loader-in { opacity: 0; transform: scale(.94); }
-.loader.is-out .loader-half.t { transform: translateY(-101%); }
-.loader.is-out .loader-half.b { transform: translateY(101%); }
-html.has-loader, html.has-loader body { overflow: hidden; }
-
-/* ---------- Page curtain (route change) ---------- */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: 390; pointer-events: none; background: var(--coral);
-  transform: scaleY(0); transform-origin: top;
-}
-html.is-leaving body::before { animation: curtain-in .42s var(--ease-io) both; }
-html.is-arriving body::before { animation: curtain-out .7s .05s var(--ease-io) both; }
-html.is-leaving { pointer-events: none; }
-@keyframes curtain-in  { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }
-@keyframes curtain-out { from { transform: scaleY(1); transform-origin: top; } to { transform: scaleY(0); transform-origin: top; } }
 
 @media (max-width: 560px) {
   .page-hero::after { width: 150px; inset-block-start: -12%; inset-inline-end: -14%; opacity: .8; }

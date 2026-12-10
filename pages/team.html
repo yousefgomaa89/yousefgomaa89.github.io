@@ -8,7 +8,7 @@
   <title>مرشدك في كلية الأعمال · Your Guide to the Faculty of Business</title>
   <link rel="icon" href="../assets/images/faculty-logo.png">
   <script>
-    /* Boot flags: applied before first paint to avoid flashes (theme, language, loader, route curtain) */
+    /* Boot flags: theme + language applied before first paint. */
     (function () {
       var d = document.documentElement;
       d.classList.add('js');
@@ -17,10 +17,11 @@
         if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
         if (t) d.dataset.theme = t;
         if (localStorage.getItem('guide-lang') === 'en') { d.lang = 'en'; d.dir = 'ltr'; }
-        var s = sessionStorage;
-        if (s.getItem('guide-nav')) { s.removeItem('guide-nav'); d.classList.add('is-arriving'); s.setItem('guide-splash', '1'); }
-        else if (!s.getItem('guide-splash')) d.classList.add('has-loader');
       } catch (e) {}
+      /* Failsafe: if the scripts never boot, stop hiding content behind the reveal layer. */
+      addEventListener('load', function () {
+        setTimeout(function () { if (!(window.Guide && window.Guide.booted)) d.classList.remove('js'); }, 400);
+      });
     })();
   </script>
   <link rel="stylesheet" href="../assets/css/fonts.css">
@@ -42,15 +43,157 @@
   <script defer src="../assets/js/pages/team.js"></script>
 </head>
 <body data-page="team" data-base="../">
+<a class="skip-link" href="#main" data-i18n="a11y.skip">تخطَّ إلى المحتوى</a>
+<header class="topbar" id="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../index.html">
+      <span class="brand-logo"><img src="../assets/images/faculty-logo.png" alt=""></span>
+      <span class="brand-text"><strong data-i18n="site.short">مرشد الكلية</strong><small data-i18n="site.faculty">كلية الأعمال — جامعة الإسكندرية</small></span>
+    </a>
+    <nav class="nav" id="nav" data-i18n-label="nav.aria" aria-label="التنقل الرئيسي">
+      <span class="nav-ind" aria-hidden="true"></span>
+      <a class="nav-link" href="../index.html"><i data-lucide="house"></i><span data-i18n="nav.home">الرئيسية</span></a><a class="nav-link" href="../pages/halls.html"><i data-lucide="door-open"></i><span data-i18n="nav.halls">القاعات</span></a><a class="nav-link" href="../pages/map.html"><i data-lucide="map"></i><span data-i18n="nav.map">الخريطة</span></a><a class="nav-link" href="../pages/about.html"><i data-lucide="graduation-cap"></i><span data-i18n="nav.about">نبذة</span></a><a class="nav-link is-active" aria-current="page" href="../pages/team.html"><i data-lucide="users"></i><span data-i18n="nav.team">الفريق</span></a>
+    </nav>
+    <div class="tools">
+      <button class="tool-btn theme-btn" id="themeBtn" type="button" data-i18n-label="theme.aria" aria-label="تبديل المظهر (فاتح / داكن)"><i data-lucide="sun" class="i-sun"></i><i data-lucide="moon" class="i-moon"></i></button>
+      <button class="tool-btn" id="langBtn" type="button" data-i18n-label="lang.aria" aria-label="تغيير اللغة"><i data-lucide="languages"></i><span id="langTxt">EN</span></button>
+    </div>
+  </div>
+  <span class="progress" aria-hidden="true"><i></i></span>
+</header>
 <main id="main" class="page wrap">
     <header class="page-hero " style="--tone: var(--lilac)">
-      <p class="eyebrow" data-reveal><b><i data-lucide="users"></i></b><span data-i18n="nav.team"></span></p>
-      <h1 data-i18n="team.title" data-split></h1>
-      <p class="lead" data-i18n="team.sub" data-reveal></p>
+      <p class="eyebrow" data-reveal><b><i data-lucide="users"></i></b><span data-i18n="nav.team">الفريق</span></p>
+      <h1 data-i18n="team.title" data-split><span class="w" style="--i:0"><span>فريق</span></span> <span class="w" style="--i:1"><span>العمل</span></span></h1>
+      <p class="lead" data-i18n="team.sub" data-reveal>الأشخاص وراء المشروع.</p>
     </header>
 
-  <p class="team-note" data-reveal><i data-lucide="shuffle"></i><span data-i18n="team.note"></span></p>
-  <section class="badges" id="team" aria-label="Team"></section>
+  <p class="team-note" data-reveal><i data-lucide="shuffle"></i><span data-i18n="team.note">ملحوظة: يتغيّر ترتيب الأسماء بشكل عشوائي في كل مرة تفتح فيها الصفحة، ولا يعكس أي أفضلية بين أعضاء الفريق.</span></p>
+  <section class="badges" id="team" aria-label="Team"><article class="idcard tone-sky is-in" data-reveal="" style="--i:0;--rot-from:-3deg">
+          <span class="strap" aria-hidden="true"></span>
+          <div class="idcard-body">
+            <span class="slot" aria-hidden="true"></span>
+            <div class="id-head"><span>بطاقة الفريق</span></div>
+            <span class="avatar" aria-hidden="true">ف</span>
+            <h3>فرجينيا عادل وديع</h3>
+            <p class="role">عضو فريق المشروع</p>
+            
+            <span class="barcode" aria-hidden="true"></span>
+          </div></article><article class="idcard tone-mint is-in" data-reveal="" style="--i:1;--rot-from:3deg">
+          <span class="strap" aria-hidden="true"></span>
+          <div class="idcard-body">
+            <span class="slot" aria-hidden="true"></span>
+            <div class="id-head"><span>بطاقة الفريق</span></div>
+            <span class="avatar" aria-hidden="true">ت</span>
+            <h3>تقي الله إيهاب عبدالمجيد حسن</h3>
+            <p class="role">عضو فريق المشروع</p>
+            
+            <span class="barcode" aria-hidden="true"></span>
+          </div></article><article class="idcard tone-lilac is-in" data-reveal="" style="--i:2;--rot-from:-3deg">
+          <span class="strap" aria-hidden="true"></span>
+          <div class="idcard-body">
+            <span class="slot" aria-hidden="true"></span>
+            <div class="id-head"><span>بطاقة الفريق</span></div>
+            <span class="avatar" aria-hidden="true">ه</span>
+            <h3>هناء أحمد إبراهيم فتح الله</h3>
+            <p class="role">عضو فريق المشروع</p>
+            
+            <span class="barcode" aria-hidden="true"></span>
+          </div></article><article class="idcard tone-sky is-in" data-reveal="" style="--i:3;--rot-from:3deg">
+          <span class="strap" aria-hidden="true"></span>
+          <div class="idcard-body">
+            <span class="slot" aria-hidden="true"></span>
+            <div class="id-head"><span>بطاقة الفريق</span></div>
+            <span class="avatar" aria-hidden="true">ج</span>
+            <h3>جهاد أحمد إمام أحمد علي</h3>
+            <p class="role">عضو فريق المشروع</p>
+            
+            <span class="barcode" aria-hidden="true"></span>
+          </div></article><article class="idcard tone-sun" data-reveal="" style="--i:4;--rot-from:-3deg">
+          <span class="strap" aria-hidden="true"></span>
+          <div class="idcard-body">
+            <span class="slot" aria-hidden="true"></span>
+            <div class="id-head"><span>بطاقة الفريق</span></div>
+            <span class="avatar" aria-hidden="true">م</span>
+            <h3>مريم محمد مصطفى أحمد</h3>
+            <p class="role">عضو فريق المشروع</p>
+            
+            <span class="barcode" aria-hidden="true"></span>
+          </div></article><article class="idcard tone-coral" data-reveal="" style="--i:5;--rot-from:3deg">
+          <span class="strap" aria-hidden="true"></span>
+          <div class="idcard-body">
+            <span class="slot" aria-hidden="true"></span>
+            <div class="id-head"><span>بطاقة الفريق</span></div>
+            <span class="avatar" aria-hidden="true">ر</span>
+            <h3>رنا أشرف أحمد علي أحمد</h3>
+            <p class="role">عضو فريق المشروع</p>
+            
+            <span class="barcode" aria-hidden="true"></span>
+          </div></article><article class="idcard tone-coral" data-reveal="" style="--i:6;--rot-from:-3deg">
+          <span class="strap" aria-hidden="true"></span>
+          <div class="idcard-body">
+            <span class="slot" aria-hidden="true"></span>
+            <div class="id-head"><span>بطاقة الفريق</span></div>
+            <span class="avatar" aria-hidden="true">أ</span>
+            <h3>أسامة مبروك محمد علي</h3>
+            <p class="role">عضو فريق المشروع</p>
+            
+            <span class="barcode" aria-hidden="true"></span>
+          </div></article><article class="idcard tone-mint" data-reveal="" style="--i:7;--rot-from:3deg">
+          <span class="strap" aria-hidden="true"></span>
+          <div class="idcard-body">
+            <span class="slot" aria-hidden="true"></span>
+            <div class="id-head"><span>بطاقة الفريق</span></div>
+            <span class="avatar" aria-hidden="true">آ</span>
+            <h3>آلاء أحمد محمود</h3>
+            <p class="role">عضو فريق المشروع</p>
+            
+            <span class="barcode" aria-hidden="true"></span>
+          </div></article><article class="idcard tone-lilac" data-reveal="" style="--i:8;--rot-from:-3deg">
+          <span class="strap" aria-hidden="true"></span>
+          <div class="idcard-body">
+            <span class="slot" aria-hidden="true"></span>
+            <div class="id-head"><span>بطاقة الفريق</span></div>
+            <span class="avatar" aria-hidden="true">س</span>
+            <h3>ساجد محيي الدين أمين عليوة</h3>
+            <p class="role">عضو فريق المشروع</p>
+            
+            <span class="barcode" aria-hidden="true"></span>
+          </div></article><article class="idcard tone-coral" data-reveal="" style="--i:9;--rot-from:3deg">
+          <span class="strap" aria-hidden="true"></span>
+          <div class="idcard-body">
+            <span class="slot" aria-hidden="true"></span>
+            <div class="id-head"><span>بطاقة الفريق</span></div>
+            <span class="avatar" aria-hidden="true">ي</span>
+            <h3>يوسف جمعة محمد ذكي أبوزيد</h3>
+            <p class="role">عضو فريق المشروع</p>
+            
+            <span class="barcode" aria-hidden="true"></span>
+          </div></article><article class="idcard tone-sun" data-reveal="" style="--i:10;--rot-from:-3deg">
+          <span class="strap" aria-hidden="true"></span>
+          <div class="idcard-body">
+            <span class="slot" aria-hidden="true"></span>
+            <div class="id-head"><span>بطاقة الفريق</span></div>
+            <span class="avatar" aria-hidden="true">إ</span>
+            <h3>إيلاريا جوزيف سمير صبحي</h3>
+            <p class="role">عضو فريق المشروع</p>
+            
+            <span class="barcode" aria-hidden="true"></span>
+          </div></article></section>
 </main>
+<footer class="footer">
+  <div class="wrap">
+    <p class="footer-word" data-i18n="site.title">مرشدك في كلية الأعمال</p>
+    <div class="footer-grid">
+      <nav aria-label="Footer"><a href="../index.html" data-i18n="nav.home">الرئيسية</a><a href="../pages/halls.html" data-i18n="nav.halls">القاعات</a><a href="../pages/map.html" data-i18n="nav.map">الخريطة</a><a href="../pages/about.html" data-i18n="nav.about">نبذة</a><a href="../pages/team.html" data-i18n="nav.team">الفريق</a></nav>
+      <button class="to-top" id="toTop" type="button"><i data-lucide="arrow-up"></i><span data-i18n="footer.top">للأعلى</span></button>
+    </div>
+    <p style="margin-top:28px"><small data-i18n="footer.txt">كلية الأعمال — جامعة الإسكندرية © 2026</small> · <small data-i18n="footer.built">صُنع بعناية بواسطة فريق المشروع</small></p>
+  </div>
+</footer>
+<nav class="dock" id="dock" data-i18n-label="nav.aria" aria-label="التنقل الرئيسي">
+  <span class="dock-ind" aria-hidden="true"></span>
+  <a class="dock-link" href="../index.html"><i data-lucide="house"></i><span data-i18n="nav.home">الرئيسية</span></a><a class="dock-link" href="../pages/halls.html"><i data-lucide="door-open"></i><span data-i18n="nav.halls">القاعات</span></a><a class="dock-link" href="../pages/map.html"><i data-lucide="map"></i><span data-i18n="nav.map">الخريطة</span></a><a class="dock-link" href="../pages/about.html"><i data-lucide="graduation-cap"></i><span data-i18n="nav.about">نبذة</span></a><a class="dock-link is-active" aria-current="page" href="../pages/team.html"><i data-lucide="users"></i><span data-i18n="nav.team">الفريق</span></a>
+</nav>
 </body>
 </html>

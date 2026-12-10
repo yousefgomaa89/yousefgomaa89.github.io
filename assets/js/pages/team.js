@@ -34,7 +34,6 @@
     G.reveal($('#team'));
   }
 
-  $('#team').innerHTML = G.skeleton(6, 'sk-badge');
-  G.delay(450).then(render);
-  G.onLang(() => { if (!document.querySelector('.sk-badge')) render(); });
+  render();
+  G.onLang(render);
 })();

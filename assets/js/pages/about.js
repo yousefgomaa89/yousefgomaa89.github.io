@@ -95,8 +95,7 @@
     requestAnimationFrame(thumbs);
   }
 
-  $('#depts').innerHTML = G.skeleton(3, 'sk-dept');
-  G.delay(420).then(render);
-  G.onLang(() => { if (!document.querySelector('.sk-dept')) render(); });
+  render();
+  G.onLang(render);
   addEventListener('resize', thumbs);
 })();

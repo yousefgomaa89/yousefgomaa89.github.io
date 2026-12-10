@@ -8,7 +8,7 @@
   <title>404 · مرشدك في كلية الأعمال</title>
   <link rel="icon" href="assets/images/faculty-logo.png">
   <script>
-    /* Boot flags: applied before first paint to avoid flashes (theme, language, loader, route curtain) */
+    /* Boot flags: theme + language applied before first paint. */
     (function () {
       var d = document.documentElement;
       d.classList.add('js');
@@ -17,10 +17,11 @@
         if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
         if (t) d.dataset.theme = t;
         if (localStorage.getItem('guide-lang') === 'en') { d.lang = 'en'; d.dir = 'ltr'; }
-        var s = sessionStorage;
-        if (s.getItem('guide-nav')) { s.removeItem('guide-nav'); d.classList.add('is-arriving'); s.setItem('guide-splash', '1'); }
-        else if (!s.getItem('guide-splash')) d.classList.add('has-loader');
       } catch (e) {}
+      /* Failsafe: if the scripts never boot, stop hiding content behind the reveal layer. */
+      addEventListener('load', function () {
+        setTimeout(function () { if (!(window.Guide && window.Guide.booted)) d.classList.remove('js'); }, 400);
+      });
     })();
   </script>
   <link rel="stylesheet" href="assets/css/fonts.css">
@@ -32,11 +33,29 @@
   <link rel="stylesheet" href="assets/css/pages/home.css">
 </head>
 <body data-page="home" data-base="">
+<a class="skip-link" href="#main" data-i18n="a11y.skip">تخطَّ إلى المحتوى</a>
+<header class="topbar" id="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html">
+      <span class="brand-logo"><img src="assets/images/faculty-logo.png" alt=""></span>
+      <span class="brand-text"><strong data-i18n="site.short">مرشد الكلية</strong><small data-i18n="site.faculty">كلية الأعمال — جامعة الإسكندرية</small></span>
+    </a>
+    <nav class="nav" id="nav" data-i18n-label="nav.aria" aria-label="التنقل الرئيسي">
+      <span class="nav-ind" aria-hidden="true"></span>
+      <a class="nav-link is-active" aria-current="page" href="index.html"><i data-lucide="house"></i><span data-i18n="nav.home">الرئيسية</span></a><a class="nav-link" href="pages/halls.html"><i data-lucide="door-open"></i><span data-i18n="nav.halls">القاعات</span></a><a class="nav-link" href="pages/map.html"><i data-lucide="map"></i><span data-i18n="nav.map">الخريطة</span></a><a class="nav-link" href="pages/about.html"><i data-lucide="graduation-cap"></i><span data-i18n="nav.about">نبذة</span></a><a class="nav-link" href="pages/team.html"><i data-lucide="users"></i><span data-i18n="nav.team">الفريق</span></a>
+    </nav>
+    <div class="tools">
+      <button class="tool-btn theme-btn" id="themeBtn" type="button" data-i18n-label="theme.aria" aria-label="تبديل المظهر (فاتح / داكن)"><i data-lucide="sun" class="i-sun"></i><i data-lucide="moon" class="i-moon"></i></button>
+      <button class="tool-btn" id="langBtn" type="button" data-i18n-label="lang.aria" aria-label="تغيير اللغة"><i data-lucide="languages"></i><span id="langTxt">EN</span></button>
+    </div>
+  </div>
+  <span class="progress" aria-hidden="true"><i></i></span>
+</header>
 <main id="main" class="wrap nf">
   <p class="nf-code" aria-hidden="true">404</p>
-  <h1 data-i18n="nf.title" data-split></h1>
-  <p class="lead muted" data-i18n="nf.sub"></p>
-  <a class="btn" href="index.html"><span data-i18n="nf.go"></span><i data-lucide="arrow-left" class="nudge arr-l"></i><i data-lucide="arrow-right" class="nudge arr-r"></i></a>
+  <h1 data-i18n="nf.title" data-split><span class="w" style="--i:0"><span>الصفحة</span></span> <span class="w" style="--i:1"><span>دي</span></span> <span class="w" style="--i:2"><span>مش</span></span> <span class="w" style="--i:3"><span>موجودة</span></span></h1>
+  <p class="lead muted" data-i18n="nf.sub">يبدو أنك وصلت لمكان ليس على الخريطة. ارجع للبداية وجرّب مرة أخرى.</p>
+  <a class="btn" href="index.html"><span data-i18n="nf.go">العودة للرئيسية</span><i data-lucide="arrow-left" class="nudge arr-l"></i><i data-lucide="arrow-right" class="nudge arr-r"></i></a>
 </main>
   <script src="assets/vendor/lucide.min.js"></script>
   <script src="data/translations.js"></script>
@@ -46,5 +65,19 @@
   <script src="data/departments.js"></script>
   <script src="assets/js/core/shell.js"></script>
   <script src="assets/js/core/motion.js"></script>
+<footer class="footer">
+  <div class="wrap">
+    <p class="footer-word" data-i18n="site.title">مرشدك في كلية الأعمال</p>
+    <div class="footer-grid">
+      <nav aria-label="Footer"><a href="index.html" data-i18n="nav.home">الرئيسية</a><a href="pages/halls.html" data-i18n="nav.halls">القاعات</a><a href="pages/map.html" data-i18n="nav.map">الخريطة</a><a href="pages/about.html" data-i18n="nav.about">نبذة</a><a href="pages/team.html" data-i18n="nav.team">الفريق</a></nav>
+      <button class="to-top" id="toTop" type="button"><i data-lucide="arrow-up"></i><span data-i18n="footer.top">للأعلى</span></button>
+    </div>
+    <p style="margin-top:28px"><small data-i18n="footer.txt">كلية الأعمال — جامعة الإسكندرية © 2026</small> · <small data-i18n="footer.built">صُنع بعناية بواسطة فريق المشروع</small></p>
+  </div>
+</footer>
+<nav class="dock" id="dock" data-i18n-label="nav.aria" aria-label="التنقل الرئيسي">
+  <span class="dock-ind" aria-hidden="true"></span>
+  <a class="dock-link is-active" aria-current="page" href="index.html"><i data-lucide="house"></i><span data-i18n="nav.home">الرئيسية</span></a><a class="dock-link" href="pages/halls.html"><i data-lucide="door-open"></i><span data-i18n="nav.halls">القاعات</span></a><a class="dock-link" href="pages/map.html"><i data-lucide="map"></i><span data-i18n="nav.map">الخريطة</span></a><a class="dock-link" href="pages/about.html"><i data-lucide="graduation-cap"></i><span data-i18n="nav.about">نبذة</span></a><a class="dock-link" href="pages/team.html"><i data-lucide="users"></i><span data-i18n="nav.team">الفريق</span></a>
+</nav>
 </body>
 </html>

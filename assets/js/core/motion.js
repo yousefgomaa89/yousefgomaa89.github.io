@@ -70,4 +70,5 @@
   });
 
   G.reveal();
+  G.booted = true;   /* head failsafe: content is no longer held back by the reveal layer */
 })();

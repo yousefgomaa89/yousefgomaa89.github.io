@@ -8,7 +8,7 @@
   <title>مرشدك في كلية الأعمال · Your Guide to the Faculty of Business</title>
   <link rel="icon" href="../assets/images/faculty-logo.png">
   <script>
-    /* Boot flags: applied before first paint to avoid flashes (theme, language, loader, route curtain) */
+    /* Boot flags: theme + language applied before first paint. */
     (function () {
       var d = document.documentElement;
       d.classList.add('js');
@@ -17,10 +17,11 @@
         if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
         if (t) d.dataset.theme = t;
         if (localStorage.getItem('guide-lang') === 'en') { d.lang = 'en'; d.dir = 'ltr'; }
-        var s = sessionStorage;
-        if (s.getItem('guide-nav')) { s.removeItem('guide-nav'); d.classList.add('is-arriving'); s.setItem('guide-splash', '1'); }
-        else if (!s.getItem('guide-splash')) d.classList.add('has-loader');
       } catch (e) {}
+      /* Failsafe: if the scripts never boot, stop hiding content behind the reveal layer. */
+      addEventListener('load', function () {
+        setTimeout(function () { if (!(window.Guide && window.Guide.booted)) d.classList.remove('js'); }, 400);
+      });
     })();
   </script>
   <link rel="stylesheet" href="../assets/css/fonts.css">
@@ -44,11 +45,29 @@
   <script defer src="../assets/js/pages/halls.js"></script>
 </head>
 <body data-page="halls" data-base="../">
+<a class="skip-link" href="#main" data-i18n="a11y.skip">تخطَّ إلى المحتوى</a>
+<header class="topbar" id="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../index.html">
+      <span class="brand-logo"><img src="../assets/images/faculty-logo.png" alt=""></span>
+      <span class="brand-text"><strong data-i18n="site.short">مرشد الكلية</strong><small data-i18n="site.faculty">كلية الأعمال — جامعة الإسكندرية</small></span>
+    </a>
+    <nav class="nav" id="nav" data-i18n-label="nav.aria" aria-label="التنقل الرئيسي">
+      <span class="nav-ind" aria-hidden="true"></span>
+      <a class="nav-link" href="../index.html"><i data-lucide="house"></i><span data-i18n="nav.home">الرئيسية</span></a><a class="nav-link is-active" aria-current="page" href="../pages/halls.html"><i data-lucide="door-open"></i><span data-i18n="nav.halls">القاعات</span></a><a class="nav-link" href="../pages/map.html"><i data-lucide="map"></i><span data-i18n="nav.map">الخريطة</span></a><a class="nav-link" href="../pages/about.html"><i data-lucide="graduation-cap"></i><span data-i18n="nav.about">نبذة</span></a><a class="nav-link" href="../pages/team.html"><i data-lucide="users"></i><span data-i18n="nav.team">الفريق</span></a>
+    </nav>
+    <div class="tools">
+      <button class="tool-btn theme-btn" id="themeBtn" type="button" data-i18n-label="theme.aria" aria-label="تبديل المظهر (فاتح / داكن)"><i data-lucide="sun" class="i-sun"></i><i data-lucide="moon" class="i-moon"></i></button>
+      <button class="tool-btn" id="langBtn" type="button" data-i18n-label="lang.aria" aria-label="تغيير اللغة"><i data-lucide="languages"></i><span id="langTxt">EN</span></button>
+    </div>
+  </div>
+  <span class="progress" aria-hidden="true"><i></i></span>
+</header>
 <main id="main" class="page wrap">
     <header class="page-hero " style="--tone: var(--coral)">
-      <p class="eyebrow" data-reveal><b><i data-lucide="door-open"></i></b><span data-i18n="nav.halls"></span></p>
-      <h1 data-i18n="halls.title" data-split></h1>
-      <p class="lead" data-i18n="halls.sub" data-reveal></p>
+      <p class="eyebrow" data-reveal><b><i data-lucide="door-open"></i></b><span data-i18n="nav.halls">القاعات</span></p>
+      <h1 data-i18n="halls.title" data-split><span class="w" style="--i:0"><span>القاعات</span></span> <span class="w" style="--i:1"><span>والمعامل</span></span></h1>
+      <p class="lead" data-i18n="halls.sub" data-reveal>اكتب اسم المكان أو رقمه وسنخبرك أين يوجد، في أي مبنى وأي دور.</p>
       <form class="search" role="search" onsubmit="return false" data-reveal>
         <i data-lucide="search"></i>
         <input id="q" type="search" autocomplete="off" spellcheck="false" data-search-field data-i18n-ph="halls.ph" data-i18n-label="halls.aria">
@@ -58,12 +77,466 @@
     </header>
 
   <section class="board" aria-label="Filters">
-    <div class="filter-row"><span class="filter-l" data-i18n="halls.type"></span><div class="seg seg-fill" id="typeSeg" role="group"></div></div>
-    <div class="filter-row"><span class="filter-l" data-i18n="halls.building"></span><div class="chips scroll-row fade-row" id="bChips"></div></div>
+    <div class="filter-row"><span class="filter-l" data-i18n="halls.type">النوع</span><div class="seg seg-fill" id="typeSeg" role="group"><span class="seg-thumb" aria-hidden="true" style="--x: 372px; --w: 85px;"></span><button type="button" data-t="all" aria-pressed="true"><i data-lucide="layers"></i>الكل</button><button type="button" data-t="lecture" aria-pressed="false"><i data-lucide="presentation"></i>مدرج</button><button type="button" data-t="room" aria-pressed="false"><i data-lucide="door-open"></i>حجرة</button><button type="button" data-t="hall" aria-pressed="false"><i data-lucide="users"></i>قاعة</button><button type="button" data-t="lab" aria-pressed="false"><i data-lucide="monitor"></i>معمل</button></div></div>
+    <div class="filter-row"><span class="filter-l" data-i18n="halls.building">المبنى</span><div class="chips scroll-row fade-row" id="bChips"><button type="button" class="chip" data-b="all" aria-pressed="true">كل المباني</button><button type="button" class="chip" data-b="english" aria-pressed="false">مبنى تجارة إنجليش<em>5</em></button><button type="button" class="chip" data-b="nour" aria-pressed="false">مبنى نور<em>30</em></button><button type="button" class="chip" data-b="arabic" aria-pressed="false">مبنى المدرجات / تجارة عربي<em>2</em></button><button type="button" class="chip" data-b="sections" aria-pressed="false">مبنى السكاشن<em>13</em></button><button type="button" class="chip" data-b="computer" aria-pressed="false">مبنى الحاسب الآلي<em>5</em></button></div></div>
   </section>
 
   <p class="status" id="status" role="status" aria-live="polite"></p>
-  <div id="results"></div>
+  <div id="results"><section class="group"><h3 class="group-h"><span>مبنى المدرجات / تجارة عربي</span><em>2 مكان</em></h3><div class="tickets stagger"><article style="--i:0" class="ticket tone-coral">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="presentation"></i>مدرج</span>
+        <h3>مدرج ج</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى المدرجات / تجارة عربي</p>
+        <a class="ticket-go" href="../pages/map.html#arabic">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>0</strong><span>الدور الأرضي</span></div>
+    </article><article style="--i:1" class="ticket tone-coral">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="presentation"></i>مدرج</span>
+        <h3>مدرج د</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى المدرجات / تجارة عربي</p>
+        <a class="ticket-go" href="../pages/map.html#arabic">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>4</strong><span>الدور الرابع</span></div>
+    </article></div></section><section class="group"><h3 class="group-h"><span>مبنى نور</span><em>30 مكان</em></h3><div class="tickets stagger"><article style="--i:0" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 202</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>1</strong><span>الدور الأول</span></div>
+    </article><article style="--i:1" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 203</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>1</strong><span>الدور الأول</span></div>
+    </article><article style="--i:2" class="ticket tone-coral">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="presentation"></i>مدرج</span>
+        <h3>مدرج 1</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>2</strong><span>الدور الثاني</span></div>
+    </article><article style="--i:3" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 301</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>2</strong><span>الدور الثاني</span></div>
+    </article><article style="--i:4" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 302</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>2</strong><span>الدور الثاني</span></div>
+    </article><article style="--i:5" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 303</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>2</strong><span>الدور الثاني</span></div>
+    </article><article style="--i:6" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 401</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>3</strong><span>الدور الثالث</span></div>
+    </article><article style="--i:7" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 402</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>3</strong><span>الدور الثالث</span></div>
+    </article><article style="--i:8" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 403</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>3</strong><span>الدور الثالث</span></div>
+    </article><article style="--i:9" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 404</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>3</strong><span>الدور الثالث</span></div>
+    </article><article style="--i:10" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 406</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>3</strong><span>الدور الثالث</span></div>
+    </article><article style="--i:11" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 407</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>3</strong><span>الدور الثالث</span></div>
+    </article><article style="--i:12" class="ticket tone-coral">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="presentation"></i>مدرج</span>
+        <h3>مدرج 2</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>4</strong><span>الدور الرابع</span></div>
+    </article><article style="--i:12" class="ticket tone-coral">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="presentation"></i>مدرج</span>
+        <h3>مدرج 3</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>4</strong><span>الدور الرابع</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 501</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>4</strong><span>الدور الرابع</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 502</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>4</strong><span>الدور الرابع</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 503</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>4</strong><span>الدور الرابع</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 504</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>4</strong><span>الدور الرابع</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 506</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>4</strong><span>الدور الرابع</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 507</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>4</strong><span>الدور الرابع</span></div>
+    </article><article style="--i:12" class="ticket tone-coral">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="presentation"></i>مدرج</span>
+        <h3>مدرج 4</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>5</strong><span>الدور الخامس</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 603</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>5</strong><span>الدور الخامس</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 604</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>5</strong><span>الدور الخامس</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 605</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>5</strong><span>الدور الخامس</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 606</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>5</strong><span>الدور الخامس</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 607</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>5</strong><span>الدور الخامس</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 703</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>6</strong><span>الدور السادس</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 704</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>6</strong><span>الدور السادس</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 705</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>6</strong><span>الدور السادس</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 707</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى نور</p>
+        <a class="ticket-go" href="../pages/map.html#nour">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>6</strong><span>الدور السادس</span></div>
+    </article></div></section><section class="group"><h3 class="group-h"><span>مبنى السكاشن</span><em>13 مكان</em></h3><div class="tickets stagger"><article style="--i:0" class="ticket tone-coral">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="presentation"></i>مدرج</span>
+        <h3>مدرج 5</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>0</strong><span>الدور الأرضي</span></div>
+    </article><article style="--i:1" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 9</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>1</strong><span>الدور الأول</span></div>
+    </article><article style="--i:2" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 10</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>1</strong><span>الدور الأول</span></div>
+    </article><article style="--i:3" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 11</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>1</strong><span>الدور الأول</span></div>
+    </article><article style="--i:4" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 12</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>1</strong><span>الدور الأول</span></div>
+    </article><article style="--i:5" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 90</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>2</strong><span>الدور الثاني</span></div>
+    </article><article style="--i:6" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 91</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>2</strong><span>الدور الثاني</span></div>
+    </article><article style="--i:7" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 92</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>2</strong><span>الدور الثاني</span></div>
+    </article><article style="--i:8" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 93</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>2</strong><span>الدور الثاني</span></div>
+    </article><article style="--i:9" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 94</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>3</strong><span>الدور الثالث</span></div>
+    </article><article style="--i:10" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 95</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>3</strong><span>الدور الثالث</span></div>
+    </article><article style="--i:11" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 96</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>3</strong><span>الدور الثالث</span></div>
+    </article><article style="--i:12" class="ticket tone-sun">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="door-open"></i>حجرة</span>
+        <h3>حجرة 97</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى السكاشن</p>
+        <a class="ticket-go" href="../pages/map.html#sections">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>3</strong><span>الدور الثالث</span></div>
+    </article></div></section><section class="group"><h3 class="group-h"><span>مبنى تجارة إنجليش</span><em>5 مكان</em></h3><div class="tickets stagger"><article style="--i:0" class="ticket tone-coral">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="presentation"></i>مدرج</span>
+        <h3>مدرج 6</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى تجارة إنجليش</p>
+        <a class="ticket-go" href="../pages/map.html#english">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>0</strong><span>الدور الأرضي</span></div>
+    </article><article style="--i:1" class="ticket tone-coral">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="presentation"></i>مدرج</span>
+        <h3>مدرج 7</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى تجارة إنجليش</p>
+        <a class="ticket-go" href="../pages/map.html#english">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>1</strong><span>الدور الأول</span></div>
+    </article><article style="--i:2" class="ticket tone-mint">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="users"></i>قاعة</span>
+        <h3>قاعة 2</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى تجارة إنجليش</p>
+        <a class="ticket-go" href="../pages/map.html#english">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>1</strong><span>الدور الأول</span></div>
+    </article><article style="--i:3" class="ticket tone-coral">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="presentation"></i>مدرج</span>
+        <h3>مدرج 8</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى تجارة إنجليش</p>
+        <a class="ticket-go" href="../pages/map.html#english">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>2</strong><span>الدور الثاني</span></div>
+    </article><article style="--i:4" class="ticket tone-mint">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="users"></i>قاعة</span>
+        <h3>قاعة 3</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى تجارة إنجليش</p>
+        <a class="ticket-go" href="../pages/map.html#english">على الخريطة<i data-lucide="arrow-up-left"></i><i data-lucide="arrow-up-right"></i></a>
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>2</strong><span>الدور الثاني</span></div>
+    </article></div></section><section class="group"><h3 class="group-h"><span>مبنى الحاسب الآلي</span><em>5 مكان</em></h3><div class="tickets stagger"><article style="--i:0" class="ticket tone-lilac">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="monitor"></i>معمل</span>
+        <h3>Lab 2</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى الحاسب الآلي</p>
+        
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>0</strong><span>الدور الأرضي</span></div>
+    </article><article style="--i:1" class="ticket tone-lilac">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="monitor"></i>معمل</span>
+        <h3>Lab 3</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى الحاسب الآلي</p>
+        
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>0</strong><span>الدور الأرضي</span></div>
+    </article><article style="--i:2" class="ticket tone-lilac">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="monitor"></i>معمل</span>
+        <h3>Lab 4</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى الحاسب الآلي</p>
+        
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>1</strong><span>الدور الأول</span></div>
+    </article><article style="--i:3" class="ticket tone-lilac">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="monitor"></i>معمل</span>
+        <h3>Lab 5</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى الحاسب الآلي</p>
+        
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>1</strong><span>الدور الأول</span></div>
+    </article><article style="--i:4" class="ticket tone-lilac">
+      <div class="ticket-main">
+        <span class="ticket-type"><i data-lucide="monitor"></i>معمل</span>
+        <h3>Lab 9</h3>
+        <p class="where"><i data-lucide="building-2"></i>مبنى الحاسب الآلي</p>
+        
+      </div>
+      <div class="ticket-stub"><small>الدور</small><strong>2</strong><span>الدور الثاني</span></div>
+    </article></div></section></div>
 </main>
+<footer class="footer">
+  <div class="wrap">
+    <p class="footer-word" data-i18n="site.title">مرشدك في كلية الأعمال</p>
+    <div class="footer-grid">
+      <nav aria-label="Footer"><a href="../index.html" data-i18n="nav.home">الرئيسية</a><a href="../pages/halls.html" data-i18n="nav.halls">القاعات</a><a href="../pages/map.html" data-i18n="nav.map">الخريطة</a><a href="../pages/about.html" data-i18n="nav.about">نبذة</a><a href="../pages/team.html" data-i18n="nav.team">الفريق</a></nav>
+      <button class="to-top" id="toTop" type="button"><i data-lucide="arrow-up"></i><span data-i18n="footer.top">للأعلى</span></button>
+    </div>
+    <p style="margin-top:28px"><small data-i18n="footer.txt">كلية الأعمال — جامعة الإسكندرية © 2026</small> · <small data-i18n="footer.built">صُنع بعناية بواسطة فريق المشروع</small></p>
+  </div>
+</footer>
+<nav class="dock" id="dock" data-i18n-label="nav.aria" aria-label="التنقل الرئيسي">
+  <span class="dock-ind" aria-hidden="true"></span>
+  <a class="dock-link" href="../index.html"><i data-lucide="house"></i><span data-i18n="nav.home">الرئيسية</span></a><a class="dock-link is-active" aria-current="page" href="../pages/halls.html"><i data-lucide="door-open"></i><span data-i18n="nav.halls">القاعات</span></a><a class="dock-link" href="../pages/map.html"><i data-lucide="map"></i><span data-i18n="nav.map">الخريطة</span></a><a class="dock-link" href="../pages/about.html"><i data-lucide="graduation-cap"></i><span data-i18n="nav.about">نبذة</span></a><a class="dock-link" href="../pages/team.html"><i data-lucide="users"></i><span data-i18n="nav.team">الفريق</span></a>
+</nav>
 </body>
 </html>
